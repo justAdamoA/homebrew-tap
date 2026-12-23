@@ -1,15 +1,15 @@
 class AgentStatus < Formula
   desc "Always-on-top macOS status lights for AI coding agents"
   homepage "https://agentstatus.app"
-  url "https://github.com/justadamoa/agent-status/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "2d79be98be764eb71d4dcfd39b91d820322a7a1e8250d6b71c9262827328cc8d"
+  url "https://github.com/justadamoa/agent-status/archive/refs/tags/v0.5.1.tar.gz"
+  sha256 "f744ee6cbdd80eccb208a5b4e1ec52fd1dc3fae8d9270804285d9d50fab94e55"
   license "MIT"
   head "https://github.com/justadamoa/agent-status.git", branch: "main"
 
   depends_on macos: :sonoma
 
   def install
-    inreplace "scripts/build-app.sh", "/tmp/agent-status-swift-cache", (buildpath/".swift-cache").to_s
+    ENV["AGENT_STATUS_CACHE_DIR"] = (buildpath/".swift-cache").to_s
 
     ENV["AGENT_STATUS_VERSION"] = version.to_s
     ENV["AGENT_STATUS_BUILD"] = "1"
