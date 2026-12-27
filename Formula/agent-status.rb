@@ -1,8 +1,8 @@
 class AgentStatus < Formula
   desc "Always-on-top macOS status lights for AI coding agents"
   homepage "https://agentstatus.app"
-  url "https://github.com/justadamoa/agent-status/archive/refs/tags/v0.5.1.tar.gz"
-  sha256 "f744ee6cbdd80eccb208a5b4e1ec52fd1dc3fae8d9270804285d9d50fab94e55"
+  url "https://github.com/justadamoa/agent-status/archive/refs/tags/v0.5.2.tar.gz"
+  sha256 "6f417a86147cbb34a4c5238ef89deb707536060a393e5dec00a33fea7c21e430"
   license "MIT"
   head "https://github.com/justadamoa/agent-status.git", branch: "main"
 
