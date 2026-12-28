@@ -32,6 +32,7 @@ class AgentStatus < Formula
       INSTALL_PI="auto"
       INSTALL_OPENCODE="auto"
       INSTALL_CLAUDE="auto"
+      INSTALL_COPILOT="auto"
       EXPLICIT_HOOK_FLAG="no"
       REMOVE_ARGS=()
 
@@ -43,6 +44,7 @@ class AgentStatus < Formula
           INSTALL_PI="no"
           INSTALL_OPENCODE="no"
           INSTALL_CLAUDE="no"
+          INSTALL_COPILOT="no"
         fi
       }
 
@@ -54,9 +56,10 @@ class AgentStatus < Formula
           --pi)        set_explicit_hook_mode; INSTALL_PI="yes"; REMOVE_ARGS+=("--pi"); shift ;;
           --opencode)  set_explicit_hook_mode; INSTALL_OPENCODE="yes"; REMOVE_ARGS+=("--opencode"); shift ;;
           --claude)    set_explicit_hook_mode; INSTALL_CLAUDE="yes"; REMOVE_ARGS+=("--claude"); shift ;;
-          --all-hooks) EXPLICIT_HOOK_FLAG="yes"; INSTALL_AGY="yes"; INSTALL_CODEX="yes"; INSTALL_PI="yes"; INSTALL_OPENCODE="yes"; INSTALL_CLAUDE="yes"; shift ;;
+          --copilot)   set_explicit_hook_mode; INSTALL_COPILOT="yes"; REMOVE_ARGS+=("--copilot"); shift ;;
+          --all-hooks) EXPLICIT_HOOK_FLAG="yes"; INSTALL_AGY="yes"; INSTALL_CODEX="yes"; INSTALL_PI="yes"; INSTALL_OPENCODE="yes"; INSTALL_CLAUDE="yes"; INSTALL_COPILOT="yes"; shift ;;
           -h|--help)
-            echo "Usage: $(basename "$0") [--remove] [--agy] [--codex] [--pi] [--opencode] [--claude] [--all-hooks]"
+            echo "Usage: $(basename "$0") [--remove] [--agy] [--codex] [--pi] [--opencode] [--claude] [--copilot] [--all-hooks]"
             exit 0
             ;;
           *)
@@ -112,8 +115,20 @@ class AgentStatus < Formula
         fi
       fi
 
+      COPILOT_DIR="${COPILOT_HOME:-$HOME/.copilot}"
+      if [[ "$INSTALL_COPILOT" == "yes" ]]; then
+        python3 "$SHARE/hooks/install-copilot-hooks.py" "$CLI"
+        INSTALLED+=("copilot")
+      elif [[ "$INSTALL_COPILOT" == "auto" && -d "$COPILOT_DIR" ]]; then
+        if python3 "$SHARE/hooks/install-copilot-hooks.py" "$CLI"; then
+          INSTALLED+=("copilot")
+        else
+          echo "Warning: GitHub Copilot CLI hooks skipped ($COPILOT_DIR/hooks/agent-status.json left untouched)." >&2
+        fi
+      fi
+
       if [[ ${#INSTALLED[@]} -eq 0 ]]; then
-        echo "No supported agents detected. Pass --agy, --codex, --pi, --opencode, --claude, or --all-hooks."
+        echo "No supported agents detected. Pass --agy, --codex, --pi, --opencode, --claude, --copilot, or --all-hooks."
       else
         echo "Wired AgentStatus hooks for: ${INSTALLED[*]}"
       fi
@@ -123,7 +138,7 @@ class AgentStatus < Formula
 
   def caveats
     <<~EOS
-      To wire up hooks for detected coding agents (Claude Code, Codex, Antigravity, OpenCode, Pi):
+      To wire up hooks for detected coding agents (Claude Code, Codex, Copilot CLI, Antigravity, OpenCode, Pi):
         #{opt_pkgshare}/setup-hooks.sh
 
       To remove hooks later:
@@ -142,6 +157,7 @@ class AgentStatus < Formula
   test do
     assert_match "agent-status v#{version}", shell_output("#{bin}/agent-status version")
     assert_equal "{}\n", pipe_output("#{bin}/agent-status hook claude", "{}")
+    assert_equal "{}\n", pipe_output("#{bin}/agent-status hook copilot agentStop", "{}")
     assert_predicate prefix/"AgentStatus.app/Contents/MacOS/AgentStatus", :executable?
   end
 end
